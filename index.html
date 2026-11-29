@@ -509,7 +509,9 @@ body.sealed #hero,body.sealed #hero *{animation-play-state:paused !important}
 #letter:focus-visible{outline:none}#letter:focus-visible .seal{outline:2px solid #F3DDB3;outline-offset:6px;border-radius:50%}
 html.nolt #letter{display:none}
 </style>
-<script>/* version mặc định: không có phong thư → ẩn ngay từ đầu, khỏi nháy */
+<script>/* tên bị app mã hoá thừa ("Bạn%2520Tâm" → "Bạn%20Tâm") → giải mã tiếp đến khi sạch */
+function cleanName(s){ s = s || ""; for (let i = 0; i < 3 && /%[0-9a-f]{2}/i.test(s); i++) { try { s = decodeURIComponent(s); } catch (e) { break; } } return s.replace(/\s+/g, " ").trim(); }
+/* version mặc định: không có phong thư → ẩn ngay từ đầu, khỏi nháy */
 if (!/[?&](amp;)?version=[123](&|$)/.test(location.search)) document.documentElement.classList.add("nolt");</script>
 <script>/* Vercel Web Analytics: đổi link thành /khach/<version>/<tên> để tab Pages đếm riêng từng khách.
    Mở 1 lần ?notrack=1 trên máy mình → máy đó không bị đếm nữa (?notrack=0 để bật lại) */
@@ -517,7 +519,7 @@ if (!/[?&](amp;)?version=[123](&|$)/.test(location.search)) document.documentEle
   const q = new URLSearchParams(location.search), get = k => q.get(k) || q.get("amp;" + k) || "";
   try { if (get("notrack")) localStorage.setItem("snoop-notrack", get("notrack") === "1" ? "1" : ""); } catch (e) {}
   const v = /^[123]$/.test(get("version")) ? "v" + get("version") : "mac-dinh";
-  const slug = get("name").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[đĐ]/g, "d")
+  const slug = cleanName(get("name")).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[đĐ]/g, "d")
     .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40) || "khong-ten";
   window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
   window.va("beforeSend", ev => {
@@ -1468,7 +1470,7 @@ const VERSIONS = {
 const QS = new URLSearchParams(location.search);
 // link dán qua vài ứng dụng bị đổi "&" thành "&amp;" → tham số thành "amp;version"
 const VER = VERSIONS[QS.get("version") || QS.get("amp;version")] || VERSIONS[0];
-const GUEST = (QS.get("name") || "").replace(/\s+/g, " ").trim().slice(0, 40);
+const GUEST = cleanName(QS.get("name") || QS.get("amp;name")).slice(0, 40);
 (() => {
   $("evDate").textContent = VER.date; $("evDay").textContent = VER.day;
   $("evList").innerHTML = VER.ev.map(([ic, h, tm, day, addr]) => `<div class="ev">
