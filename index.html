@@ -511,6 +511,21 @@ html.nolt #letter{display:none}
 </style>
 <script>/* version mặc định: không có phong thư → ẩn ngay từ đầu, khỏi nháy */
 if (!/[?&](amp;)?version=[123](&|$)/.test(location.search)) document.documentElement.classList.add("nolt");</script>
+<script>/* Vercel Web Analytics: đổi link thành /khach/<version>/<tên> để tab Pages đếm riêng từng khách.
+   Mở 1 lần ?notrack=1 trên máy mình → máy đó không bị đếm nữa (?notrack=0 để bật lại) */
+(() => {
+  const q = new URLSearchParams(location.search), get = k => q.get(k) || q.get("amp;" + k) || "";
+  try { if (get("notrack")) localStorage.setItem("snoop-notrack", get("notrack") === "1" ? "1" : ""); } catch (e) {}
+  const v = /^[123]$/.test(get("version")) ? "v" + get("version") : "mac-dinh";
+  const slug = get("name").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[đĐ]/g, "d")
+    .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40) || "khong-ten";
+  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+  window.va("beforeSend", ev => {
+    try { if (localStorage.getItem("snoop-notrack") === "1") return null; } catch (e) {}
+    return Object.assign({}, ev, { url: location.origin + "/khach/" + v + "/" + slug });
+  });
+})();</script>
+<script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body class="sealed">
 
