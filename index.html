@@ -507,7 +507,10 @@ body.sealed #hero,body.sealed #hero *{animation-play-state:paused !important}
   #letter .tap{bottom:8px}
 }
 #letter:focus-visible{outline:none}#letter:focus-visible .seal{outline:2px solid #F3DDB3;outline-offset:6px;border-radius:50%}
+html.nolt #letter{display:none}
 </style>
+<script>/* version mặc định: không có phong thư → ẩn ngay từ đầu, khỏi nháy */
+if (!/[?&](amp;)?version=[123](&|$)/.test(location.search)) document.documentElement.classList.add("nolt");</script>
 </head>
 <body class="sealed">
 
@@ -1419,6 +1422,7 @@ addEventListener("keydown", e => {
 /* ══════════════════════════════════════════════════════════════
    0. Link riêng cho từng khách: ?name=<tên trên thiệp>&version=1|2|3
    1 = CTM · 2 = Chợ Cây Số (tiệc nhà gái) · 3 = Chợ Cây Số & CTM
+   không có version (mặc định) = tiệc nhà gái 09/12 + Lễ Thành Hôn CTM 10/12, không có phong thư
    ══════════════════════════════════════════════════════════════ */
 const MAP_CTM = "https://www.google.com/maps/search/?api=1&query=CTM+Palace+131+Nguy%E1%BB%85n+Phong+S%E1%BA%AFc+H%C3%A0+N%E1%BB%99i";
 const MAP_TN = "https://maps.google.com/?cid=11091412392089997057";
@@ -1431,6 +1435,10 @@ const IC = {
   home: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'
 };
 const VERSIONS = {
+  0: { date: "10 · 12 · 2026", day: "Thứ Năm", at: "2026-12-10T17:30:00+07:00", meet: "10/12", noLetter: true,
+       ev: [["cup", "Tiệc nhà gái", "<b>16:30</b> chiều", DAY_09, ADDR_TN],
+            ["ring", "Lễ Thành Hôn", "<b>17:30</b> đón khách · <b>18:00</b> khai tiệc", DAY_10, ADDR_CTM]],
+       maps: [["Chỉ đường nhà gái", MAP_TN], ["Chỉ đường CTM", MAP_CTM]] },
   1: { date: "10 · 12 · 2026", day: "Thứ Năm", at: "2026-12-10T17:30:00+07:00", meet: "10/12",
        ev: [["ring", "Lễ Thành Hôn", "<b>17:30</b> đón khách · <b>18:00</b> khai tiệc", DAY_10, ADDR_CTM]],
        maps: [["Chỉ đường", MAP_CTM]] },
@@ -1444,7 +1452,7 @@ const VERSIONS = {
 };
 const QS = new URLSearchParams(location.search);
 // link dán qua vài ứng dụng bị đổi "&" thành "&amp;" → tham số thành "amp;version"
-const VER = VERSIONS[QS.get("version") || QS.get("amp;version")] || VERSIONS[1];
+const VER = VERSIONS[QS.get("version") || QS.get("amp;version")] || VERSIONS[0];
 const GUEST = (QS.get("name") || "").replace(/\s+/g, " ").trim().slice(0, 40);
 (() => {
   $("evDate").textContent = VER.date; $("evDay").textContent = VER.day;
@@ -1458,6 +1466,7 @@ const GUEST = (QS.get("name") || "").replace(/\s+/g, " ").trim().slice(0, 40);
     $("wName").value = GUEST.replace(/^(bạn|anh|chị|em|thầy|cô|sếp)\s+/i, "");
   }
   const L = $("letter");
+  if (VER.noLetter) { L.remove(); document.body.classList.remove("sealed"); return; }
   let opened = false;
   const openLetter = () => {
     if (opened) return; opened = true;
